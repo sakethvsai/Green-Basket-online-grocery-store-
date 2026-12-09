@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Greenbasket – Value Grocery Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f7f2;
+  --card: #ffffff;
+  --ink: #112217;
+  --mute: #54665a;
+  --line: #d2ded5;
+  --leaf: #1f6e37;
+  --leaf-hover: #175429;
+  --tom: #c9341c;
+  --sun: #eab308;
+  --badge: #eef7ee;
+  --on: #ffffff;
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b140e;
+    --card: #142219;
+    --ink: #e3ede6;
+    --mute: #8ba292;
+    --line: #22382a;
+    --leaf: #4ade80;
+    --leaf-hover: #22c55e;
+    --tom: #f87171;
+    --badge: #1a3322;
+    --on: #0b140e;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b140e;
+  --card: #142219;
+  --ink: #e3ede6;
+  --mute: #8ba292;
+  --line: #22382a;
+  --leaf: #4ade80;
+  --leaf-hover: #22c55e;
+  --tom: #f87171;
+  --badge: #1a3322;
+  --on: #0b140e;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #143e21;
+  color: #ffffff;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -.5px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+header input[type="search"] {
+  flex: 1 1 240px;
+  max-width: 420px;
+  padding: 9px 16px;
+  border-radius: 99px;
+  border: 0;
+  background: #ffffff;
+  color: #14281d;
+}
+
+.nav button, .cartbtn {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-weight: 600;
+}
+
+.nav button.on {
+  background: #ffffff;
+  color: #14281d;
+}
+
+.cartbtn {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: #14281d;
+  font-weight: 800;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1, h2 { letter-spacing: -.4px; }
+h2 { font-size: 26px; margin: 28px 0 14px; }
+
+.promo-banner {
+  background: linear-gradient(135deg, #1f6e37, #143e21);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.promo-banner strong { color: var(--sun); }
+
+.hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.1;
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+
+.hero p { margin: 0; color: var(--mute); max-width: 48ch; }
+.hero .em { font-size: 56px; }
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+
+.chip {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  border-radius: 99px;
+  padding: 6px 16px;
+  font-weight: 600;
+}
+
+.chip.on {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--on);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.card .e { font-size: 42px; line-height: 1.1; }
+.card b { font-weight: 600; font-size: 17px; }
+.card small { color: var(--mute); }
+
+.price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.price { font-weight: 800; font-size: 20px; color: var(--ink); }
+.mrp { text-decoration: line-through; color: var(--mute); font-size: 13px; }
+.dmart-comp { font-size: 11px; background: var(--badge); color: var(--leaf); padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.btn {
+  background: var(--leaf);
+  color: var(--on);
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.btn:hover { background: var(--leaf-hover); }
+.btn.alt { background: var(--tom); color: #ffffff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  font-weight: 800;
+}
+
+.low { color: var(--tom); font-size: 13px; font-weight: 600; }
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9;
+  display: none;
+}
+
+.scrim.on { display: block; }
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  background: var(--bg);
+  z-index: 10;
+  transform: translateX(100%);
+  transition: transform 0.25s ease-in-out;
+  overflow-y: auto;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.drawer.on { transform: translateX(0); }
+
+.coupon-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-top: 6px;
+}
+
+.coupon-badge {
+  font-size: 12px;
+  background: var(--badge);
+  border: 1px dashed var(--leaf);
+  color: var(--leaf);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.line .n { flex: 1; }
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+  margin: 14px 0 4px;
+}
+
+input.f, select.f {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+
+.tot div { display: flex; justify-content: space-between; padding: 4px 0; }
+.tot .g {
+  font-weight: 800;
+  font-size: 20px;
+  border-top: 1.5px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.msg { font-size: 14px; margin-top: 6px; font-weight: 600; }
+.ok { color: var(--leaf); }
+.bad { color: var(--tom); }
+
+.order {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.bar { display: flex; gap: 6px; margin: 12px 0 4px; }
+.bar i { flex: 1; height: 8px; border-radius: 9px; background: var(--line); }
+.bar i.d { background: var(--leaf); }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: 12px; }
+th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+
+.empty { padding: 32px; text-align: center; color: var(--mute); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 99px;
+  z-index: 20;
+  display: none;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>
+</head>
+<body>
+
+<a href="#main" class="sr-only">Skip to main content</a>
+
+<header role="banner">
+  <a href="#" class="logo" onclick="S.view='shop';draw();return false;">🧺 Greenbasket</a>
+  <input id="q" type="search" placeholder="Search Atta, Rice, Dal, Milk, Oil..." aria-label="Search all grocery items">
+  <nav class="nav" aria-label="Main Navigation">
+    <button data-v="shop" class="on" aria-current="page">Shop</button>
+    <button data-v="orders">My Orders</button>
+    <button data-v="admin">Admin</button>
+  </nav>
+  <button class="cartbtn" id="cartbtn" aria-label="Open shopping cart, 0 items">
+    Cart (<span id="cc">0</span>)
+  </button>
+</header>
+
+<main id="main" tabIndex="-1" role="main"></main>
+
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Shopping Cart" hidden></aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Complete Supermarket Inventory priced LOWER than D-Mart & standard markets
+const seed = () => [
+  // Fruits & Vegetables
+  ["Bananas (Elaichi)", "🍌", "Fruits & Veggies", 38, 50, "1 kg", 40, 1],
+  ["Apples (Washington)", "🍎", "Fruits & Veggies", 140, 180, "1 kg", 30, 1],
+  ["Tomatoes (Hybrid)", "🍅", "Fruits & Veggies", 22, 35, "1 kg", 60, 1],
+  ["Onions", "🧅", "Fruits & Veggies", 26, 35, "1 kg", 80, 1],
+  ["Potatoes", "🥔", "Fruits & Veggies", 22, 30, "1 kg", 75, 0],
+  
+  // Atta, Rice & Grains
+  ["Aashirvaad Superior MP Atta", "🌾", "Atta & Rice", 310, 360, "10 kg", 50, 1],
+  ["Fortune Chakki Fresh Atta", "🌾", "Atta & Rice", 155, 185, "5 kg", 40, 0],
+  ["Daawat Rozana Super Basmati Rice", "🍚", "Atta & Rice", 320, 375, "5 kg", 35, 1],
+  ["Kolam Rice Premium", "🍚", "Atta & Rice", 52, 65, "1 kg", 60, 0],
+  
+  // Dals & Pulses
+  ["Toor / Arhar Dal (Latur)", "🥣", "Dals & Pulses", 135, 160, "1 kg", 45, 1],
+  ["Moong Dal Split", "🥣", "Dals & Pulses", 108, 130, "1 kg", 40, 0],
+  ["Chana Dal Premium", "🥣", "Dals & Pulses", 78, 95, "1 kg", 55, 0],
+  ["Urad Dal Whole", "🥣", "Dals & Pulses", 124, 150, "1 kg", 30, 0],
+
+  // Cooking Oils & Ghee
+  ["Fortune Sunlite Sunflower Oil", "🌻", "Edible Oils & Ghee", 105, 130, "1 L", 60, 1],
+  ["Saffola Gold Edible Oil", "🫒", "Edible Oils & Ghee", 138, 165, "1 L", 35, 0],
+  ["Amul Pure Ghee", "🧈", "Edible Oils & Ghee", 560, 610, "1 L", 25, 1],
+
+  // Dairy & Bakery
+  ["Amul Taaza Toned Milk", "🥛", "Dairy & Bakery", 27, 30, "500 ml", 100, 1],
+  ["Amul Salted Butter", "🧈", "Dairy & Bakery", 52, 58, "100 g", 50, 1],
+  ["Amul Processed Cheese Blocks", "🧀", "Dairy & Bakery", 112, 135, "200 g", 30, 0],
+  ["Fresh Brown Bread", "🍞", "Dairy & Bakery", 38, 45, "400 g", 30, 1],
+  ["Farm Fresh Eggs", "🥚", "Dairy & Bakery", 72, 85, "12 pcs", 50, 1],
+
+  // Daily Essentials & Spices
+  ["Tata Salt Vacuum Evaporated", "🧂", "Daily Essentials", 24, 28, "1 kg", 120, 1],
+  ["Madhur Pure Sugar", "🍬", "Daily Essentials", 38, 48, "1 kg", 90, 1],
+  ["Catch Red Chilli Powder", "🌶️", "Daily Essentials", 62, 75, "200 g", 40, 0],
+  ["Tata Tea Premium", "🍃", "Daily Essentials", 260, 310, "500 g", 35, 1],
+  ["Nescafe Classic Coffee", "☕", "Daily Essentials", 170, 210, "100 g", 25, 0],
+
+  // Personal Care
+  ["Dove Cream Beauty Bathing Soap", "🧼", "Personal Care", 132, 165, "3x100 g", 40, 0],
+  ["Colgate Strong Teeth Toothpaste", "🪥", "Personal Care", 88, 110, "200 g", 60, 0],
+  ["Head & Shoulders Shampoo", "🧴", "Personal Care", 185, 235, "340 ml", 30, 0],
+
+  // Household Cleaning
+  ["Surf Excel Easy Wash Detergent", "🧺", "Household Cleaning", 118, 140, "1 kg", 50, 1],
+  ["Vim Dishwash Gel", "🍋", "Household Cleaning", 92, 115, "500 ml", 45, 0],
+  ["Lizol Disinfectant Surface Cleaner", "🧹", "Household Cleaning", 182, 215, "1 L", 35, 0]
+].map((a, i) => ({
+  id: i + 1, name: a[0], em: a[1], cat: a[2], price: a[3], mrp: a[4], unit: a[5], stock: a[6], pop: a[7]
+}));
+
+const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } };
+const sv = () => { try { localStorage.setItem('gb_v2', JSON.stringify({ p: S.p, c: S.cart, o: S.orders })) } catch (e) {} };
+const D = ld('gb_v2', {});
+
+const S = {
+  p: D.p || seed(),
+  cart: D.c || {},
+  orders: D.o || [],
+  view: 'shop',
+  cat: 'All',
+  q: '',
+  code: '',
+  open: false,
+  slot: '',
+  addr: '',
+  msg: ''
+};
+
+const $ = s => document.querySelector(s);
+const R = n => '₹' + (+n).toFixed(n % 1 ? 2 : 0);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const P = id => S.p.find(p => p.id == id);
+
+const toast = t => {
+  const e = $('#toast');
+  e.textContent = t;
+  e.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => e.style.display = 'none', 2400);
+};
+
+const CODES = {
+  WELCOME100: { t: 'flat', v: 100, min: 400, d: '₹100 OFF New User Discount (Min ₹400)' },
+  FESTIVE20: { t: 'pct', v: 20, min: 800, d: '20% OFF Festive Season Deal (Min ₹800)' },
+  FRESH10: { t: 'pct', v: 10, min: 0, d: '10% OFF Special Deal' },
+  SAVE50: { t: 'flat', v: 50, min: 300, d: '₹50 OFF on orders over ₹300' }
+};
+
+const SLOTS = (() => {
+  const o = [], w = ['8 AM – 11 AM', '1 PM – 4 PM', '6 PM – 9 PM'], n = ['Today', 'Tomorrow'];
+  const d = new Date();
+  for (let i = 0; i < 3; i++) {
+    const x = new Date(d.getTime() + i * 864e5);
+    const l = i < 2 ? n[i] : x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    w.forEach(t => o.push(l + ', ' + t));
+  }
+  return o;
+})();
+
+function totals() {
+  let sub = 0, n = 0, mrpTot = 0;
+  for (const id in S.cart) {
+    const p = P(id);
+    if (p) {
+      sub += p.price * S.cart[id];
+      mrpTot += p.mrp * S.cart[id];
+      n += S.cart[id];
+    }
+  }
+  const c = CODES[S.code];
+  let disc = 0;
+  if (c && sub >= c.min) {
+    disc = c.t === 'pct' ? Math.round(sub * c.v / 100) : Math.min(c.v, sub);
+  }
+  const fee = sub && sub - disc < 499 ? 29 : 0;
+  const totalSavings = (mrpTot - sub) + disc;
+  return { sub, n, disc, fee, tot: Math.max(0, sub - disc + fee), savings: totalSavings };
+}
+
+function add(id, d) {
+  const p = P(id);
+  if (!p) return;
+  const q = (S.cart[id] || 0) + d;
+  if (q <= 0) {
+    delete S.cart[id];
+    toast('Removed ' + p.name + ' from cart');
+  } else if (q > p.stock) {
+    toast('Only ' + p.stock + ' ' + p.name + ' available in stock');
+    return;
+  } else {
+    S.cart[id] = q;
+    if (d > 0) toast('Added ' + p.name + ' to cart');
+  }
+  sv();
+  draw();
+}
+
+function card(p) {
+  const q = S.cart[p.id] || 0;
+  const dmartSavings = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  return `
+  <article class="card" aria-label="${esc(p.name)}">
+    <div class="e" aria-hidden="true">${p.em}</div>
+    <b>${esc(p.name)}</b>
+    <small>${esc(p.unit)}</small>
+    <div class="price-box">
+      <span class="price">${R(p.price)}</span>
+      <span class="mrp">${R(p.mrp)}</span>
+      <span class="dmart-comp">${dmartSavings}% Lower than D-Mart</span>
+    </div>
+    ${p.stock <= 0 ? '<span class="low">Out of stock</span>' : p.stock <= 5 ? `<span class="low">Only ${p.stock} left!</span>` : ''}
+    <div class="row">
+      ${p.stock <= 0 
+        ? '<button class="btn" disabled aria-label="Sold out">Sold out</button>' 
+        : q ? `
+          <div class="qty" role="group" aria-label="Quantity selector for ${esc(p.name)}">
+            <button data-a="dec" data-id="${p.id}" aria-label="Decrease quantity of ${esc(p.name)}">−</button>
+            <span aria-live="polite" aria-label="Current quantity ${q}">${q}</span>
+            <button data-a="inc" data-id="${p.id}" aria-label="Increase quantity of ${esc(p.name)}">+</button>
+          </div>`
+        : `<button class="btn" data-a="inc" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button>`
+      }
+    </div>
+  </article>`;
+}
+
+function shop() {
+  const cats = ['All', ...new Set(S.p.map(p => p.cat))];
+  const list = S.p.filter(p => (S.cat === 'All' || p.cat === S.cat) && p.name.toLowerCase().includes(S.q.toLowerCase()));
+  return `
+  <section class="promo-banner" aria-label="Promotions">
+    <div>
+      🎉 <strong>NEW USER OFFER:</strong> Use code <strong>WELCOME100</strong> for Flat ₹100 OFF on orders above ₹400!
+      | 🪔 <strong>FESTIVE SPECIAL:</strong> Use <strong>FESTIVE20</strong> for 20% OFF!
+    </div>
+  </section>
+
+  <div class="hero">
+    <div>
+      <h1>Supermarket Everyday Essentials — Guaranteed Lower Than D-Mart!</h1>
+      <p>Enjoy wholesale pricing directly delivered to your doorstep with guaranteed extra savings.</p>
+    </div>
+    <div class="em" aria-hidden="true">🛒🌾🥛🍎</div>
+  </div>
+
+  <h2>Browse Categories</h2>
+  <div class="chips" role="tablist" aria-label="Category Filters">
+    ${cats.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" role="tab" aria-selected="${c === S.cat}" data-a="cat" data-c="${c}">${c}</button>`).join('')}
+  </div>
+
+  <h2>${S.cat === 'All' ? 'All Supermarket Essentials' : S.cat}</h2>
+  <div class="grid" role="region" aria-label="Products">
+    ${list.map(card).join('') || '<div class="empty">No items match your search. Try adjusting filters.</div>'}
+  </div>`;
+}
+
+function ordersView() {
+  if (!S.orders.length) return `<h2>My Orders</h2><div class="empty">No past orders. Add items to your cart to make your first purchase!</div>`;
+  const L = ['Order Placed', 'Packed', 'Out for Delivery', 'Delivered'];
+  return `<h2>My Orders</h2>` + S.orders.map(o => {
+    return `
+    <div class="order" aria-label="Order number ${o.id}">
+      <div class="row" style="margin:0;padding:0">
+        <b>Order #${o.id}</b>
+        <span class="price">${R(o.total)}</span>
+      </div>
+      <small style="color:var(--mute)">Items: ${o.items.map(i => esc(i.name) + ' × ' + i.q).join(', ')}</small><br>
+      <small style="color:var(--mute)">Delivery Slot: ${esc(o.slot)} | Address: ${esc(o.addr)}</small>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" aria-label="Order delivery complete">
+        ${L.map(() => `<i class="d"></i>`).join('')}
+      </div>
+      <div style="margin-top:8px;font-weight:600;color:var(--leaf)">Order Status: Delivered</div>
+    </div>`;
+  }).join('');
+}
+
+function admin() {
+  return `
+  <h2>Inventory & Pricing Control</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Category</th><th>Greenbasket Price (₹)</th><th>MRP (₹)</th><th>Stock</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        ${S.p.map(p => `
+          <tr>
+            <td>${p.em} <strong>${esc(p.name)}</strong> <small>(${esc(p.unit)})</small></td>
+            <td>${esc(p.cat)}</td>
+            <td><input type="number" class="f" value="${p.price}" data-a="price" data-id="${p.id}" aria-label="Greenbasket price for ${esc(p.name)}"></td>
+            <td><input type="number" class="f" value="${p.mrp}" data-a="mrp" data-id="${p.id}" aria-label="MRP for ${esc(p.name)}"></td>
+            <td><input type="number" class="f" value="${p.stock}" data-a="stock" data-id="${p.id}" aria-label="Stock count for ${esc(p.name)}"></td>
+            <td><button class="btn alt" data-a="del" data-id="${p.id}">Remove</button></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function drawer() {
+  const t = totals(), ids = Object.keys(S.cart).filter(P);
+  if (!ids.length) return `
+    <div class="row"><h2 style="margin:0">Your Cart</h2><button class="btn ghost" data-a="close" aria-label="Close cart">Close</button></div>
+    <div class="empty">Your cart is empty. Add grocery items to claim discounts!</div>`;
+
+  return `
+  <div class="row" style="margin-top:0">
+    <h2 style="margin:0">Your Cart</h2>
+    <button class="btn ghost" data-a="close" aria-label="Close cart">Close</button>
+  </div>
+  
+  ${ids.map(id => {
+    const p = P(id);
+    return `
+    <div class="line">
+      <span style="font-size:28px" aria-hidden="true">${p.em}</span>
+      <div class="n">
+        <b>${esc(p.name)}</b><br>
+        <small>${R(p.price)} /${esc(p.unit)}</small>
+      </div>
+      <div class="qty">
+        <button data-a="dec" data-id="${id}" aria-label="Decrease quantity of ${esc(p.name)}">−</button>
+        <b>${S.cart[id]}</b>
+        <button data-a="inc" data-id="${id}" aria-label="Increase quantity of ${esc(p.name)}">+</button>
+      </div>
+      <b>${R(p.price * S.cart[id])}</b>
+    </div>`;
+  }).join('')}
+
+  <label for="code">Apply Promo / Festive Coupon</label>
+  <div style="display:flex;gap:8px">
+    <input class="f" id="code" value="${esc(S.code)}" placeholder="e.g. WELCOME100, FESTIVE20">
+    <button class="btn ghost" data-a="apply">Apply</button>
+  </div>
+  <div class="coupon-chips">
+    <span class="coupon-badge" onclick="$('#code').value='WELCOME100';S.code='WELCOME100';$('[data-a=apply]').click()">WELCOME100 (₹100 OFF)</span>
+    <span class="coupon-badge" onclick="$('#code').value='FESTIVE20';S.code='FESTIVE20';$('[data-a=apply]').click()">FESTIVE20 (20% OFF)</span>
+  </div>
+  <div class="msg ${S.msg.startsWith('✓') ? 'ok' : 'bad'}">${esc(S.msg)}</div>
+
+  <label for="slot">Choose Delivery Slot</label>
+  <select class="f" id="slot" required>
+    <option value="">Select a preferred time slot</option>
+    ${SLOTS.map(s => `<option ${s === S.slot ? 'selected' : ''}>${s}</option>`).join('')}
+  </select>
+
+  <label for="addr">Delivery Address</label>
+  <input class="f" id="addr" value="${esc(S.addr)}" placeholder="Flat / House No, Street, Area">
+
+  <div class="tot" style="margin-top:16px">
+    <div><span>Subtotal</span><span>${R(t.sub)}</span></div>
+    ${t.disc ? `<div class="ok"><span>Coupon Discount (${S.code})</span><span>−${R(t.disc)}</span></div>` : ''}
+    <div><span>Delivery Fee ${t.fee === 0 ? '(FREE above ₹499)' : ''}</span><span>${t.fee ? R(t.fee) : 'FREE'}</span></div>
+    ${t.savings > 0 ? `<div class="ok"><span>Total Guaranteed Savings</span><span>${R(t.savings)}</span></div>` : ''}
+    <div class="g"><span>Total Payable</span><span>${R(t.tot)}</span></div>
+  </div>
+  <button class="btn alt" style="width:100%;margin-top:16px;padding:12px;font-size:18px;" data-a="order">Place Order Now</button>`;
+}
+
+function draw() {
+  const t = totals();
+  $('#cc').textContent = t.n;
+  $('#cartbtn').setAttribute('aria-label', `Open shopping cart, ${t.n} items`);
+  
+  document.querySelectorAll('.nav button').forEach(b => {
+    const active = b.dataset.v === S.view;
+    b.classList.toggle('on', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+
+  const m = $('#main');
+  m.innerHTML = S.view === 'shop' ? shop() : S.view === 'orders' ? ordersView() : admin();
+
+  const d = $('#drawer');
+  if (S.open) {
+    d.removeAttribute('hidden');
+    d.innerHTML = drawer();
+  } else {
+    d.setAttribute('hidden', '');
+  }
+  
+  d.classList.toggle('on', S.open);
+  $('#scrim').classList.toggle('on', S.open);
+  $('#scrim').setAttribute('aria-hidden', !S.open);
+}
+
+function place() {
+  const t = totals(), ids = Object.keys(S.cart).filter(P);
+  if (!ids.length) return;
+  if (!S.slot) { S.msg = 'Please select a delivery slot.'; $('#drawer').innerHTML = drawer(); return; }
+  if (S.addr.trim().length < 6) { S.msg = 'Please provide a valid delivery address.'; $('#drawer').innerHTML = drawer(); return; }
+
+  const items = ids.map(id => ({ id: +id, name: P(id).name, em: P(id).em, q: S.cart[id] }));
+  ids.forEach(id => P(id).stock -= S.cart[id]);
+
+  S.orders.unshift({ id: 1000 + S.orders.length + 1, t: Date.now(), items, total: t.tot, slot: S.slot, addr: S.addr.trim() });
+  S.cart = {}; S.code = ''; S.msg = ''; S.open = false; S.view = 'orders';
+  sv();
+  draw();
+  toast('Order placed successfully!');
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a],[data-v]');
+  if (!b) return;
+
+  if (b.dataset.v) { S.view = b.dataset.v; draw(); return; }
+
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'inc') add(id, 1);
+  else if (a === 'dec') add(id, -1);
+  else if (a === 'cat') { S.cat = b.dataset.c; draw(); }
+  else if (a === 'close') { S.open = false; draw(); }
+  else if (a === 'apply') {
+    const c = $('#code').value.trim().toUpperCase(), o = CODES[c], t = totals();
+    if (!o) S.msg = c ? 'Invalid promo code.' : 'Please enter a coupon code.';
+    else if (t.sub < o.min) S.msg = 'Coupon requires minimum subtotal of ' + R(o.min);
+    else { S.code = c; S.msg = '✓ Coupon Applied: ' + o.d; }
+    if (!o || t.sub < o.min) S.code = '';
+    $('#drawer').innerHTML = drawer();
+    draw();
+  }
+  else if (a === 'order') place();
+  else if (a === 'del') { S.p = S.p.filter(p => p.id != id); delete S.cart[id]; sv(); draw(); }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target, a = t.dataset.a;
+  if (a === 'price' || a === 'mrp' || a === 'stock') {
+    const p = P(t.dataset.id), v = Math.max(0, +t.value || 0);
+    p[a] = a === 'stock' ? Math.floor(v) : v;
+    sv();
+    toast(p.name + ' updated');
+  }
+  if (t.id === 'slot') S.slot = t.value;
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'addr') S.addr = e.target.value;
+  if (e.target.id === 'code') S.code = e.target.value.toUpperCase();
+});
+
+$('#q').addEventListener('input', e => {
+  S.q = e.target.value;
+  if (S.view !== 'shop') S.view = 'shop';
+  draw();
+});
+
+$('#cartbtn').onclick = () => { S.open = true; draw(); };
+$('#scrim').onclick = () => { S.open = false; draw(); };
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.open) {
+    S.open = false;
+    draw();
+  }
+});
+
+draw();
+</script>
+</body>
+</html>
